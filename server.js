@@ -8,8 +8,9 @@ app.use(express.static(path.join(__dirname, 'public')));
 let books = [
   { id: 1, title: 'The Pragmatic Programmer', author: 'Hunt & Thomas', year: 1999, available: true },
   { id: 2, title: 'Clean Code', author: 'Robert C. Martin', year: 2008, available: true },
+  { id: 3, title: 'Design Patterns', author: 'Gang of Four', year: 1994, available: true },
 ];
-let nextId = 3;
+let nextId = 4;
 
 function parseId(param) {
   const id = parseInt(param, 10);
