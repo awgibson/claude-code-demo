@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── Light theme (default) ── */
+    :root {
+      --bg: #FAFAF8;
+      --surface: #FFFFFF;
+      --border: #E8E4DC;
+      --text: #1A1917;
+      --text-muted: #6B6860;
+      --accent: #2563EB;
+      --available: #059669;
+      --available-bg: #ECFDF5;
+      --unavailable: #D97706;
+      --unavailable-bg: #FFFBEB;
+      --danger: #DC2626;
+      --danger-hover: #B91C1C;
+      --shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-lg: 0 10px 15px rgba(0,0,0,.08), 0 4px 6px rgba(0,0,0,.04);
+      --header-bg: rgba(250,250,248,.92);
+      --book-icon-bg: linear-gradient(135deg,#EEF2FF,#E0E7FF);
+      --book-icon-color: #4F46E5;
+      --skel-a: #F0EEEA;
+      --skel-b: #E8E5E0;
+      --card-hover-border: #D1CAC0;
+      --confirm-icon-bg: #FEF2F2;
+      --ferr-bg: #FEF2F2;
+      --ferr-border: #FECACA;
+      --del-hover-bg: #FEF2F2;
+      --del-hover-border: #FECACA;
+      --state-icon: #C5C1BA;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --t: 0.15s ease;
+    }
+
+    /* ── Dark theme ── */
+    [data-theme="dark"] {
+      --bg: #111110;
+      --surface: #1C1C1A;
+      --border: #2E2E2B;
+      --text: #F0EFE9;
+      --text-muted: #8A8780;
+      --available: #34D399;
+      --available-bg: #052E1C;
+      --unavailable: #FCD34D;
+      --unavailable-bg: #1C1400;
+      --shadow: 0 1px 3px rgba(0,0,0,.4), 0 1px 2px rgba(0,0,0,.3);
+      --shadow-lg: 0 10px 15px rgba(0,0,0,.5), 0 4px 6px rgba(0,0,0,.4);
+      --header-bg: rgba(17,17,16,.92);
+      --book-icon-bg: linear-gradient(135deg,#1E1B4B,#312E81);
+      --book-icon-color: #818CF8;
+      --skel-a: #242422;
+      --skel-b: #2E2E2B;
+      --card-hover-border: #3D3D3A;
+      --confirm-icon-bg: #2D1515;
+      --ferr-bg: #2D1515;
+      --ferr-border: #5C2626;
+      --del-hover-bg: #2D1515;
+      --del-hover-border: #5C2626;
+      --state-icon: #4A4A47;
+    }
+
+    html { color-scheme: light; }
+    [data-theme="dark"] { color-scheme: dark; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color .25s ease, color .25s ease;
+    }
+
+    /* ── Header ── */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: background-color .25s ease, border-color .25s ease;
+    }
+    .header-inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 24px;
+      height: 64px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 1.05rem; font-weight: 600; letter-spacing: -.02em; color: var(--text);
+    }
+    .logo svg { width: 26px; height: 26px; color: var(--accent); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* ── Theme toggle ── */
+    .theme-btn {
+      width: 36px; height: 36px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: transparent; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted); transition: all var(--t); font-family: inherit; flex-shrink: 0;
+    }
+    .theme-btn:hover { background: var(--border); color: var(--text); }
+    .theme-btn .icon-sun  { display: none; }
+    .theme-btn .icon-moon { display: block; }
+    [data-theme="dark"] .theme-btn .icon-sun  { display: block; }
+    [data-theme="dark"] .theme-btn .icon-moon { display: none; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 16px; border-radius: var(--radius-sm);
+      font-size: .875rem; font-weight: 500; cursor: pointer; border: none;
+      transition: all var(--t); font-family: inherit; line-height: 1;
+    }
+    .btn-primary { background: var(--text); color: var(--bg); }
+    .btn-primary:hover { opacity: .88; transform: translateY(-1px); box-shadow: var(--shadow); }
+    .btn-primary:active { transform: none; }
+    .btn-ghost { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--border); color: var(--text); }
+    .btn-sm { padding: 6px 12px; font-size: .8125rem; }
+    .btn-icon {
+      background: transparent; border: 1px solid transparent; cursor: pointer;
+      border-radius: 6px; padding: 5px 8px; font-size: .8rem; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 5px; font-family: inherit;
+      transition: all var(--t);
+    }
+    .btn-icon-edit { color: var(--text-muted); }
+    .btn-icon-edit:hover { background: var(--bg); border-color: var(--border); color: var(--text); }
+    .btn-icon-delete { color: var(--danger); }
+    .btn-icon-delete:hover { background: var(--del-hover-bg); border-color: var(--del-hover-border); }
+
+    /* ── Main ── */
+    main { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px; gap: 16px;
+    }
+    .search-wrap { position: relative; flex: 1; max-width: 320px; }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+    .search-input {
+      width: 100%; padding: 9px 12px 9px 36px;
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      font-size: .875rem; font-family: inherit; background: var(--surface); color: var(--text);
+      transition: border-color var(--t), box-shadow var(--t), background-color .25s ease;
+    }
+    .search-input:focus { outline: none; border-color: #93C5FD; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+    .search-input::placeholder { color: var(--text-muted); }
+    .count-badge {
+      font-size: .8125rem; color: var(--text-muted); background: var(--border);
+      padding: 3px 10px; border-radius: 20px; font-variant-numeric: tabular-nums; white-space: nowrap;
+      transition: background-color .25s ease;
+    }
+
+    /* ── Grid ── */
+    .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+
+    /* ── Card ── */
+    .book-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; display: flex; flex-direction: column; gap: 10px;
+      transition: box-shadow var(--t), transform var(--t), border-color var(--t), background-color .25s ease;
+    }
+    .book-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); border-color: var(--card-hover-border); }
+
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .book-icon {
+      width: 38px; height: 38px; border-radius: 8px;
+      background: var(--book-icon-bg);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--book-icon-color);
+      transition: background .25s ease;
+    }
+    .avail-badge {
+      font-size: .72rem; font-weight: 600; padding: 3px 8px; border-radius: 20px;
+      letter-spacing: .02em; text-transform: uppercase;
+    }
+    .badge-yes { background: var(--available-bg); color: var(--available); }
+    .badge-no  { background: var(--unavailable-bg); color: var(--unavailable); }
+
+    .book-title { font-size: .975rem; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+    .book-author { font-size: .85rem; color: var(--text-muted); margin-top: 2px; }
+    .book-meta { font-size: .8rem; color: var(--text-muted); display: flex; gap: 6px; align-items: center; opacity: .7; }
+
+    .card-actions {
+      display: flex; gap: 4px; justify-content: flex-end;
+      padding-top: 8px; border-top: 1px solid var(--border); margin-top: 2px;
+      opacity: 0; transition: opacity var(--t);
+    }
+    .book-card:hover .card-actions,
+    .book-card:focus-within .card-actions { opacity: 1; }
+
+    /* ── Empty / Error states ── */
+    .state-box { grid-column: 1/-1; text-align: center; padding: 80px 24px; color: var(--text-muted); }
+    .state-icon { width: 52px; height: 52px; margin: 0 auto 16px; color: var(--state-icon); }
+    .state-box h3 { font-size: 1.05rem; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+    .state-box p  { font-size: .875rem; max-width: 320px; margin: 0 auto; }
+
+    /* ── Skeleton ── */
+    .skeleton-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .skel { background: linear-gradient(90deg,var(--skel-a) 25%,var(--skel-b) 50%,var(--skel-a) 75%); background-size: 200% 100%; animation: shimmer 1.4s ease infinite; border-radius: 4px; }
+    @keyframes shimmer { from { background-position: 200% 0 } to { background-position: -200% 0 } }
+
+    /* ── Modal ── */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.35); backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px); z-index: 1000;
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+      opacity: 0; pointer-events: none; transition: opacity .2s ease;
+    }
+    .overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: var(--surface); border-radius: 16px; width: 100%; max-width: 440px;
+      box-shadow: 0 25px 50px rgba(0,0,0,.2);
+      transform: translateY(16px) scale(.98); transition: transform .2s ease, background-color .25s ease; overflow: hidden;
+    }
+    .overlay.open .modal { transform: none; }
+
+    .modal-head { padding: 24px 24px 0; display: flex; align-items: center; justify-content: space-between; }
+    .modal-head h2 { font-size: 1.05rem; font-weight: 600; letter-spacing: -.02em; }
+    .close-btn {
+      width: 30px; height: 30px; border-radius: 8px; border: none; background: transparent;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted); transition: all var(--t); font-family: inherit;
+    }
+    .close-btn:hover { background: var(--border); color: var(--text); }
+
+    .modal-body { padding: 18px 24px 24px; display: flex; flex-direction: column; gap: 14px; }
+
+    /* ── Form ── */
+    .fgroup { display: flex; flex-direction: column; gap: 5px; }
+    .flabel { font-size: .8125rem; font-weight: 500; }
+    .req { color: var(--danger); }
+    .finput {
+      padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      font-size: .9rem; font-family: inherit; color: var(--text); background: var(--surface);
+      transition: border-color var(--t), box-shadow var(--t), background-color .25s ease; width: 100%;
+    }
+    .finput:focus { outline: none; border-color: #93C5FD; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+    .finput::placeholder { color: var(--text-muted); }
+    .frow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .faction { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+    .ferr {
+      font-size: .8125rem; color: var(--danger); background: var(--ferr-bg);
+      border: 1px solid var(--ferr-border); border-radius: var(--radius-sm); padding: 8px 12px; display: none;
+    }
+    .ferr.on { display: block; }
+
+    /* ── Availability toggle ── */
+    .toggle-row { display: flex; align-items: center; gap: 10px; padding-top: 4px; }
+    .toggle { position: relative; width: 40px; height: 22px; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .tslider {
+      position: absolute; cursor: pointer; inset: 0; background: var(--border); border-radius: 11px;
+      transition: background .2s;
+    }
+    .tslider:before {
+      position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2);
+    }
+    .toggle input:checked + .tslider { background: var(--available); }
+    .toggle input:checked + .tslider:before { transform: translateX(18px); }
+    .toggle-lbl { font-size: .875rem; color: var(--text-muted); }
+
+    /* ── Confirm dialog ── */
+    .confirm-box {
+      background: var(--surface); border-radius: 16px; padding: 28px; max-width: 360px; width: 100%;
+      box-shadow: 0 25px 50px rgba(0,0,0,.2); transform: scale(.96); transition: transform .2s ease, background-color .25s ease;
+    }
+    .overlay.open .confirm-box { transform: none; }
+    .confirm-icon {
+      width: 44px; height: 44px; border-radius: 50%; background: var(--confirm-icon-bg);
+      display: flex; align-items: center; justify-content: center; color: var(--danger); margin-bottom: 16px;
+    }
+    .confirm-box h3 { font-size: 1rem; font-weight: 600; margin-bottom: 8px; }
+    .confirm-box p { font-size: .875rem; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5; }
+    .confirm-box .faction { margin-top: 0; }
+    .btn-del { background: var(--danger); color: #fff; padding: 8px 16px; border-radius: var(--radius-sm); border: none; font-size: .875rem; font-weight: 500; cursor: pointer; font-family: inherit; transition: background var(--t); }
+    .btn-del:hover { background: var(--danger-hover); }
+    .btn-del:disabled { opacity: .6; cursor: not-allowed; }
+
+    /* ── Toasts ── */
+    #toasts { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast {
+      display: flex; align-items: center; gap: 10px; padding: 11px 16px;
+      background: var(--text); color: var(--bg); border-radius: var(--radius-sm);
+      font-size: .875rem; font-weight: 500; box-shadow: var(--shadow-lg);
+      animation: tin .25s ease forwards; min-width: 220px;
+    }
+    .toast.success { background: #065F46; color: #fff; }
+    .toast.error   { background: #991B1B; color: #fff; }
+    .toast.hiding  { animation: tout .25s ease forwards; }
+    @keyframes tin  { from { transform: translateX(110%); opacity: 0 } to { transform: none; opacity: 1 } }
+    @keyframes tout { from { transform: none; opacity: 1 } to { transform: translateX(110%); opacity: 0 } }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .header-inner, main { padding-left: 16px; padding-right: 16px; }
+      .toolbar { flex-wrap: wrap; }
+      .search-wrap { max-width: 100%; flex: 1 1 200px; }
+      .books-grid { grid-template-columns: 1fr; }
+      .frow { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+      </svg>
+      Library
+    </div>
+    <div class="header-actions">
+      <button class="theme-btn" id="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme">
+        <!-- Moon: shown in light mode -->
+        <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <!-- Sun: shown in dark mode -->
+        <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+      </button>
+      <button class="btn btn-primary" onclick="openCreate()">
+        <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Book
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Main -->
+<main>
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg aria-hidden="true" class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="search" type="search" placeholder="Search by title or author…" aria-label="Search books" oninput="filterBooks()">
+    </div>
+    <span class="count-badge" id="count" aria-live="polite" aria-atomic="true"></span>
+  </div>
+  <div class="books-grid" id="grid">
+    <div class="skeleton-card" aria-hidden="true"><div class="skel" style="height:38px;width:38px;border-radius:8px"></div><div class="skel" style="height:15px;width:65%"></div><div class="skel" style="height:13px;width:45%"></div><div class="skel" style="height:12px;width:35%"></div></div>
+    <div class="skeleton-card" aria-hidden="true"><div class="skel" style="height:38px;width:38px;border-radius:8px"></div><div class="skel" style="height:15px;width:55%"></div><div class="skel" style="height:13px;width:50%"></div><div class="skel" style="height:12px;width:30%"></div></div>
+    <div class="skeleton-card" aria-hidden="true"><div class="skel" style="height:38px;width:38px;border-radius:8px"></div><div class="skel" style="height:15px;width:72%"></div><div class="skel" style="height:13px;width:40%"></div><div class="skel" style="height:12px;width:25%"></div></div>
+  </div>
+</main>
+
+<!-- Create / Edit modal -->
+<div class="overlay" id="book-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-title">Add Book</h2>
+      <button class="close-btn" onclick="closeModal()" aria-label="Close dialog">
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="ferr" id="ferr" role="alert"></div>
+      <div class="fgroup">
+        <label class="flabel" for="f-title">Title <span class="req">*</span></label>
+        <input class="finput" id="f-title" type="text" placeholder="e.g. The Pragmatic Programmer">
+      </div>
+      <div class="fgroup">
+        <label class="flabel" for="f-author">Author <span class="req">*</span></label>
+        <input class="finput" id="f-author" type="text" placeholder="e.g. Andrew Hunt">
+      </div>
+      <div class="frow">
+        <div class="fgroup">
+          <label class="flabel" for="f-year">Year</label>
+          <input class="finput" id="f-year" type="number" placeholder="e.g. 1999" min="0" max="2099">
+        </div>
+        <div class="fgroup">
+          <label class="flabel">Availability</label>
+          <div class="toggle-row">
+            <label class="toggle">
+              <input type="checkbox" id="f-available" checked aria-labelledby="avail-lbl">
+              <span class="tslider"></span>
+            </label>
+            <span class="toggle-lbl" id="avail-lbl">Available</span>
+          </div>
+        </div>
+      </div>
+      <div class="faction">
+        <button class="btn btn-ghost btn-sm" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary btn-sm" id="modal-submit" onclick="submitBook()">Add Book</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete confirm -->
+<div class="overlay" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-heading" onclick="if(event.target===this)closeConfirm()">
+  <div class="confirm-box">
+    <div class="confirm-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+      </svg>
+    </div>
+    <h3 id="confirm-heading">Remove this book?</h3>
+    <p id="confirm-desc">This book will be permanently removed from the library.</p>
+    <div class="faction">
+      <button class="btn btn-ghost btn-sm" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-del" id="del-btn" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<script>
+  const API = '';
+  let books = [];
+  let editId = null;
+  let deleteId = null;
+  let lastFocus = null;
+
+  /* ── Theme ── */
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function applyTheme(dark) {
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    const btn = document.getElementById('theme-btn');
+    if (btn) btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+
+  function initTheme() {
+    const stored = localStorage.getItem('theme');
+    if (stored) {
+      applyTheme(stored === 'dark');
+    } else {
+      applyTheme(mq.matches);
+    }
+  }
+
+  function toggleTheme() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const next = !isDark;
+    applyTheme(next);
+    localStorage.setItem('theme', next ? 'dark' : 'light');
+  }
+
+  // Follow system changes only when user hasn't overridden
+  mq.addEventListener('change', e => {
+    if (!localStorage.getItem('theme')) applyTheme(e.matches);
+  });
+
+  initTheme();
+
+  /* ── Availability toggle label ── */
+  document.getElementById('f-available').addEventListener('change', function () {
+    document.getElementById('avail-lbl').textContent = this.checked ? 'Available' : 'Unavailable';
+  });
+
+  /* ── Fetch & Render ── */
+  async function load() {
+    try {
+      const r = await fetch(`${API}/books`);
+      if (!r.ok) throw new Error();
+      books = await r.json();
+      render(books);
+    } catch {
+      document.getElementById('grid').innerHTML = `
+        <div class="state-box">
+          <svg class="state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <h3>Server unreachable</h3>
+          <p>Make sure the server is running on port 3000, then refresh.</p>
+        </div>`;
+      setCount(0);
+    }
+  }
+
+  function render(list) {
+    setCount(list.length);
+    if (!list.length) {
+      const empty = !books.length;
+      document.getElementById('grid').innerHTML = `
+        <div class="state-box">
+          <svg class="state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <h3>${empty ? 'No books yet' : 'No results'}</h3>
+          <p>${empty ? 'Add your first book to get started.' : 'Try a different search term.'}</p>
+        </div>`;
+      return;
+    }
+    document.getElementById('grid').innerHTML = list.map(b => `
+      <div class="book-card">
+        <div class="card-top">
+          <div class="book-icon">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+          </div>
+          <span class="avail-badge ${b.available ? 'badge-yes' : 'badge-no'}">${b.available ? 'Available' : 'On Loan'}</span>
+        </div>
+        <div>
+          <div class="book-title">${esc(b.title)}</div>
+          <div class="book-author">${esc(b.author)}</div>
+        </div>
+        <div class="book-meta">
+          ${b.year ? `<span>${b.year}</span><span aria-hidden="true">·</span>` : ''}
+          <span>ID #${b.id}</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn-icon btn-icon-edit" onclick="openEdit(${b.id})" aria-label="Edit ${esc(b.title)}">
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Edit
+          </button>
+          <button class="btn-icon btn-icon-delete" onclick="openDelete(${b.id}, '${esc(b.title).replace(/'/g, "\\'")}');" aria-label="Delete ${esc(b.title)}">
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            Delete
+          </button>
+        </div>
+      </div>`).join('');
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function setCount(n) {
+    document.getElementById('count').textContent = `${n} ${n === 1 ? 'book' : 'books'}`;
+  }
+
+  function filterBooks() {
+    const q = document.getElementById('search').value.toLowerCase().trim();
+    render(q ? books.filter(b => b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)) : books);
+  }
+
+  /* ── Create / Edit modal ── */
+  function openCreate() {
+    lastFocus = document.activeElement;
+    editId = null;
+    document.getElementById('modal-title').textContent = 'Add Book';
+    document.getElementById('modal-submit').textContent = 'Add Book';
+    document.getElementById('f-title').value = '';
+    document.getElementById('f-author').value = '';
+    document.getElementById('f-year').value = '';
+    document.getElementById('f-available').checked = true;
+    document.getElementById('avail-lbl').textContent = 'Available';
+    hideErr();
+    document.getElementById('book-modal').classList.add('open');
+    setTimeout(() => document.getElementById('f-title').focus(), 60);
+  }
+
+  function openEdit(id) {
+    lastFocus = document.activeElement;
+    const b = books.find(x => x.id === id);
+    if (!b) return;
+    editId = id;
+    document.getElementById('modal-title').textContent = 'Edit Book';
+    document.getElementById('modal-submit').textContent = 'Save Changes';
+    document.getElementById('f-title').value = b.title;
+    document.getElementById('f-author').value = b.author;
+    document.getElementById('f-year').value = b.year ?? '';
+    document.getElementById('f-available').checked = b.available;
+    document.getElementById('avail-lbl').textContent = b.available ? 'Available' : 'Unavailable';
+    hideErr();
+    document.getElementById('book-modal').classList.add('open');
+    setTimeout(() => document.getElementById('f-title').focus(), 60);
+  }
+
+  function closeModal() {
+    document.getElementById('book-modal').classList.remove('open');
+    if (lastFocus) { lastFocus.focus(); lastFocus = null; }
+  }
+
+  function showErr(msg) { const el = document.getElementById('ferr'); el.textContent = msg; el.classList.add('on'); }
+  function hideErr()    { const el = document.getElementById('ferr'); el.classList.remove('on'); el.textContent = ''; }
+
+  async function submitBook() {
+    const title = document.getElementById('f-title').value.trim();
+    const author = document.getElementById('f-author').value.trim();
+    const yv = document.getElementById('f-year').value.trim();
+    const available = document.getElementById('f-available').checked;
+    if (!title || !author) { showErr('Title and author are required.'); return; }
+    const body = { title, author, available };
+    if (yv !== '') {
+      const y = parseInt(yv, 10);
+      if (isNaN(y)) { showErr('Year must be a valid number.'); return; }
+      body.year = y;
+    }
+    const btn = document.getElementById('modal-submit');
+    btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+      const r = await fetch(editId == null ? `${API}/books` : `${API}/books/${editId}`, {
+        method: editId == null ? 'POST' : 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!r.ok) { showErr((await r.json()).error || 'An error occurred.'); return; }
+      closeModal(); await load(); toast(editId == null ? 'Book added' : 'Changes saved', 'success');
+    } catch { showErr('Network error — is the server running?'); }
+    finally { btn.disabled = false; btn.textContent = editId == null ? 'Add Book' : 'Save Changes'; }
+  }
+
+  /* ── Delete ── */
+  function openDelete(id, title) {
+    lastFocus = document.activeElement;
+    deleteId = id;
+    document.getElementById('confirm-desc').textContent = `"${title}" will be permanently removed from the library.`;
+    document.getElementById('confirm-modal').classList.add('open');
+    setTimeout(() => document.getElementById('del-btn').focus(), 60);
+  }
+  function closeConfirm() {
+    document.getElementById('confirm-modal').classList.remove('open');
+    deleteId = null;
+    if (lastFocus) { lastFocus.focus(); lastFocus = null; }
+  }
+
+  async function confirmDelete() {
+    if (deleteId == null) return;
+    const btn = document.getElementById('del-btn');
+    btn.disabled = true; btn.textContent = 'Deleting…';
+    try {
+      const r = await fetch(`${API}/books/${deleteId}`, { method: 'DELETE' });
+      if (!r.ok && r.status !== 204) { toast((await r.json()).error || 'Delete failed', 'error'); return; }
+      closeConfirm(); await load(); toast('Book removed', 'success');
+    } catch { toast('Network error', 'error'); }
+    finally { btn.disabled = false; btn.textContent = 'Delete'; }
+  }
+
+  /* ── Keyboard ── */
+  function getFocusable(el) {
+    return [...el.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeModal(); closeConfirm(); }
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      if (document.getElementById('book-modal').classList.contains('open')) submitBook();
+    }
+    if (e.key === 'Tab') {
+      const bookModal = document.getElementById('book-modal');
+      const confirmModal = document.getElementById('confirm-modal');
+      const container = bookModal.classList.contains('open') ? bookModal.querySelector('.modal')
+                      : confirmModal.classList.contains('open') ? confirmModal.querySelector('.confirm-box')
+                      : null;
+      if (container) {
+        const focusable = getFocusable(container);
+        if (!focusable.length) return;
+        const first = focusable[0], last = focusable[focusable.length - 1];
+        if (e.shiftKey ? document.activeElement === first : document.activeElement === last) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+      }
+    }
+  });
+
+  /* ── Toast ── */
+  function toast(msg, type = '') {
+    const icons = {
+      success: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+      error:   `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+    };
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.innerHTML = `${icons[type] || ''}${msg}`;
+    document.getElementById('toasts').appendChild(el);
+    setTimeout(() => { el.classList.add('hiding'); setTimeout(() => el.remove(), 250); }, 3000);
+  }
+
+  load();
+</script>
+</body>
+</html>

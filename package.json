@@ -1,0 +1,16 @@
+{
+  "name": "claude",
+  "version": "1.0.0",
+  "description": "```     /\\_/\\      ( o.o )      > ^ <      /|   |\\  ```",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test server.test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
